@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | StarScholars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <details class="menu">
+                <summary>Menu</summary>
+                <div class="menu-panel">
+                    <a href="login.html">Sign In</a>
+                    <a href="dashboard.html">Check Dashboard</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+            <a class="brand" href="index.html">StarScholars</a>
+        </header>
+
+        <main class="login-wrap">
+            <section class="login-card">
+                <p class="eyebrow">Welcome Back</p>
+                <h1>Log In :)</h1>
+
+                <form class="login-form" id="login-form">
+                    <label>
+                        Email
+                        <input id="email" type="email" placeholder="demo@starscholars.com" required>
+                    </label>
+                    <label>
+                        Password
+                        <input id="password" type="password" placeholder="password123" required>
+                    </label>
+                    <button class="button button-solid" type="submit">Go To Dashboard</button>
+                </form>
+
+                <p class="form-feedback" id="login-feedback" aria-live="polite"></p>
+
+                <div class="page-actions">
+                    <a class="button button-ghost" href="index.html">Back Home</a>
+                </div>
+
+                <p class="input-note">Try this: demo@starscholars.com + password123</p>
+            </section>
+        </main>
+
+        <footer class="footer-modules">
+            <a href="focus.html">Focus</a>
+            <a href="math.html">Math</a>
+            <a href="english.html">English</a>
+            <a href="practice.html">Practice</a>
+        </footer>
+    </div>
+    <script src="demo-auth.js"></script>
+</body>
+</html>

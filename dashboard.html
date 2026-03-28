@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | StarScholars</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  :root {
+    --bg: #f5f9ff;
+    --surface: rgba(255,255,255,0.88);
+    --border: rgba(13,32,61,0.08);
+    --accent: #6caef2;
+    --accent2: #4f98ea;
+    --accent3: #183a6b;
+    --accent4: #8fbdf4;
+    --math: #60a5fa;
+    --text: #13233e;
+    --muted: #6a7891;
+    --good: #4f98ea;
+    --warn: #6caef2;
+    --crit: #2c5a99;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 80% 0%, rgba(108,174,242,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 10% 90%, rgba(79,152,234,0.08) 0%, transparent 60%),
+      linear-gradient(145deg, #f5f9ff 0%, #e5eef9 48%, #d6e2f2 100%);
+  }
+  .dashboard-shell {
+    width: min(1180px, calc(100% - 32px));
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 24px 0 28px;
+  }
+  .dashboard-main-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:36px; flex-wrap:wrap; gap:12px; }
+  .header-left h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(30px,4vw,44px); font-weight:700; letter-spacing:-1px; line-height:1; color:var(--accent3); }
+  .header-left h1 span { color:var(--accent); }
+  .header-left p { margin-top:6px; font-size:13px; color:var(--muted); font-family:'Sora',sans-serif; }
+  .header-right { display:flex; gap:10px; align-items:center; }
+  .live-badge { display:flex; align-items:center; gap:7px; background:rgba(79,152,234,0.1); border:1px solid rgba(79,152,234,0.18); border-radius:100px; padding:6px 14px; font-size:11px; font-family:'Sora',sans-serif; color:var(--accent2); letter-spacing:1px; text-transform:uppercase; }
+  .live-dot { width:6px; height:6px; border-radius:50%; background:var(--accent2); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+  .reset-btn { background:linear-gradient(135deg, #0d203d, #183a6b); border:1px solid rgba(13,32,61,0.08); color:#f8fbff; font-family:'Sora',sans-serif; font-size:11px; font-weight:800; padding:8px 16px; border-radius:999px; cursor:pointer; letter-spacing:.8px; text-transform:uppercase; box-shadow:0 12px 26px rgba(13,32,61,0.16); }
+
+  .section-label {
+    font-family:'Sora',sans-serif; font-size:10px; text-transform:uppercase;
+    letter-spacing:2px; color:var(--muted); margin-bottom:12px; margin-top:32px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  .section-label:first-of-type { margin-top:0; }
+  .section-label .sl-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:6px; }
+  .kpi-card, .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 18px 36px rgba(13,32,61,0.08);
+  }
+  .kpi-card { padding:20px 22px; position:relative; overflow:hidden; transition:transform .2s,border-color .2s; }
+  .kpi-card::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; background:var(--card-accent,var(--accent)); border-radius:16px 16px 0 0; }
+  .kpi-card:hover { transform:translateY(-2px); }
+  .kpi-label { font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); font-family:'Sora',sans-serif; margin-bottom:10px; }
+  .kpi-value { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:700; line-height:1; color:var(--accent3); }
+  .kpi-value sup { font-size:18px; font-family:'Sora',sans-serif; font-weight:400; }
+  .kpi-delta { margin-top:8px; font-size:12px; font-family:'Sora',sans-serif; color:var(--muted); }
+  .kpi-delta.up { color:var(--good); }
+  .kpi-delta.down { color:var(--crit); }
+
+  .main-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+  .chart-card { padding:24px 26px; }
+  .chart-card.full { grid-column:1/-1; }
+  .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+  .card-title { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:700; color:var(--accent3); }
+  .card-sub { font-size:11px; color:var(--muted); margin-top:3px; font-family:'Sora',sans-serif; }
+  .pill { font-size:10px; font-family:'Sora',sans-serif; padding:4px 10px; border-radius:100px; background:rgba(13,32,61,0.04); color:var(--muted); border:1px solid var(--border); }
+  .pill.live { background:rgba(79,152,234,0.1); color:var(--accent2); border-color:rgba(79,152,234,0.18); }
+  .pill.math { background:rgba(96,165,250,0.1); color:var(--math); border-color:rgba(96,165,250,0.2); }
+  canvas { width:100% !important; }
+
+  .bottom-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+  .data-table { width:100%; border-collapse:collapse; }
+  .data-table th { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); font-family:'Sora',sans-serif; padding:0 0 10px; text-align:left; border-bottom:1px solid var(--border); }
+  .data-table td { padding:11px 0; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle; }
+  .data-table tr:last-child td { border-bottom:none; }
+  .ex-name { font-weight:500; color:var(--text); }
+  .ex-type { font-size:10px; color:var(--muted); font-family:'Sora',sans-serif; }
+  .score-bar-wrap { width:90px; height:5px; background:rgba(13,32,61,0.08); border-radius:100px; overflow:hidden; }
+  .score-bar-fill { height:100%; border-radius:100px; transition:width .6s ease; }
+  .score-num { font-family:'Sora',sans-serif; font-size:12px; text-align:right; color:var(--accent3); }
+
+  .ring-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
+  .ring-canvas-wrap { position:relative; width:160px; height:160px; }
+  .ring-inner { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring-num { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:700; color:var(--accent3); line-height:1; }
+  .ring-label { font-size:10px; color:var(--muted); font-family:'Sora',sans-serif; margin-top:2px; }
+  .ring-stats { width:100%; display:flex; flex-direction:column; gap:8px; }
+  .ring-stat-row { display:flex; justify-content:space-between; align-items:center; }
+  .ring-stat-row .r-label { color:var(--muted); font-family:'Sora',sans-serif; font-size:11px; }
+  .ring-stat-row .r-val { font-weight:500; color:var(--text); font-size:12px; }
+
+  .topic-list { display:flex; flex-direction:column; gap:13px; }
+  .topic-row { display:flex; flex-direction:column; gap:5px; }
+  .topic-header { display:flex; justify-content:space-between; align-items:center; }
+  .topic-name { font-size:12px; color:var(--text); font-weight:500; }
+  .topic-score { font-family:'Sora',sans-serif; font-size:11px; color:var(--math); }
+  .topic-bar-bg { height:6px; background:rgba(13,32,61,0.08); border-radius:100px; overflow:hidden; }
+  .topic-bar-fill { height:100%; border-radius:100px; background:var(--math); transition:width .7s ease; }
+  .topic-attempts { font-size:10px; color:var(--muted); font-family:'Sora',sans-serif; }
+
+  .math-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .math-stat { background:rgba(96,165,250,0.06); border:1px solid rgba(96,165,250,0.12); border-radius:10px; padding:12px 14px; }
+  .math-stat-label { font-size:10px; font-family:'Sora',sans-serif; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+  .math-stat-value { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:700; color:var(--accent3); line-height:1; }
+  .math-stat-value sup { font-size:13px; font-family:'Sora',sans-serif; font-weight:400; }
+
+  .empty-msg { text-align:center; padding:28px 0; color:var(--muted); font-family:'Sora',sans-serif; font-size:12px; line-height:2.2; }
+  .empty-msg strong { display:block; font-size:22px; color:rgba(13,32,61,0.12); margin-bottom:6px; letter-spacing:4px; }
+  .footer-note { margin-top:30px; text-align:center; font-size:11px; font-family:'Sora',sans-serif; color:var(--muted); letter-spacing:.3px; }
+  .footer-note span { color:var(--accent2); }
+  .dashboard-footer { margin-top:24px; }
+
+  @media(max-width:700px){
+    .main-grid{grid-template-columns:1fr}
+    .chart-card.full{grid-column:1}
+    .bottom-grid{grid-template-columns:1fr}
+    .math-stats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body class="module-page dashboard-page">
+<div class="page-shell dashboard-shell">
+  <header class="topbar">
+    <details class="menu">
+      <summary>Menu</summary>
+      <div class="menu-panel">
+        <a href="login.html">Sign In</a>
+        <a href="dashboard.html">Check Dashboard</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </details>
+    <a class="brand" href="index.html">StarScholars</a>
+  </header>
+
+  <header class="dashboard-main-header">
+    <div class="header-left">
+      <h1>StarScholars <span>Progress</span></h1>
+      <p id="sessionSubtitle">Nothing tracked yet. Once you start using the tools, your progress will show up here.</p>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><span class="live-dot"></span> Live Tracking</div>
+      <button class="reset-btn" onclick="resetAll()">Reset</button>
+    </div>
+  </header>
+
+  <div class="section-label"><span class="sl-dot" style="background:var(--accent)"></span>Reading & Attention</div>
+  <div class="kpi-row" style="margin-bottom:20px">
+    <div class="kpi-card" style="--card-accent:#f5c842">
+      <div class="kpi-label">Reading Comprehension</div>
+      <div class="kpi-value" id="kpiReading">0<sup>%</sup></div>
+      <div class="kpi-delta" id="kpiReadingDelta">No sessions yet</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:#4ecdc4">
+      <div class="kpi-label">Attention Score</div>
+      <div class="kpi-value" id="kpiAttention">0<sup>%</sup></div>
+      <div class="kpi-delta" id="kpiAttentionDelta">No sessions yet</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:#a78bfa">
+      <div class="kpi-label">Exercise Accuracy</div>
+      <div class="kpi-value" id="kpiExercise">0<sup>%</sup></div>
+      <div class="kpi-delta" id="kpiExerciseDelta">No sessions yet</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:#ff6b6b">
+      <div class="kpi-label">Total Sessions</div>
+      <div class="kpi-value" id="kpiSessions">0</div>
+      <div class="kpi-delta" id="kpiSessionsDelta">Complete exercises to begin</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="chart-card full">
+      <div class="card-header">
+        <div><div class="card-title">Reading Comprehension Score</div><div class="card-sub" id="readingChartSub">Waiting for sessions…</div></div>
+        <span class="pill live">Live</span>
+      </div>
+      <div id="readingEmpty" class="empty-msg"><strong>· · ·</strong>Reading scores will appear here after your first session.</div>
+      <canvas id="readingChart" height="90" style="display:none"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div><div class="card-title">Attention Score</div><div class="card-sub" id="attentionChartSub">Waiting for sessions…</div></div>
+        <span class="pill live">Live</span>
+      </div>
+      <div id="attentionEmpty" class="empty-msg"><strong>· · ·</strong>Attention scores will appear after your first session.</div>
+      <canvas id="attentionChart" height="170" style="display:none"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div><div class="card-title">Exercise Breakdown</div><div class="card-sub">By category · all time</div></div>
+        <span class="pill live">Live</span>
+      </div>
+      <div id="donutEmpty" class="empty-msg"><strong>· · ·</strong>Exercise breakdown will appear here.</div>
+      <canvas id="exerciseDonut" height="170" style="display:none"></canvas>
+    </div>
+  </div>
+
+  <div class="bottom-grid" style="margin-bottom:20px">
+    <div class="chart-card">
+      <div class="card-header">
+        <div><div class="card-title">Focus Breakdown</div><div class="card-sub">Latest session</div></div>
+      </div>
+      <div class="ring-wrap">
+        <div class="ring-canvas-wrap">
+          <canvas id="attentionRing"></canvas>
+          <div class="ring-inner">
+            <div class="ring-num" id="ringNum">0</div>
+            <div class="ring-label">/ 100</div>
+          </div>
+        </div>
+        <div class="ring-stats">
+          <div class="ring-stat-row"><span class="r-label">On-task</span><span class="r-val" id="rOnTask">0%</span></div>
+          <div class="ring-stat-row"><span class="r-label">Off-task</span><span class="r-val" id="rOffTask">0%</span></div>
+          <div class="ring-stat-row"><span class="r-label">Transitional</span><span class="r-val" id="rTransit">0%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="grid-column:span 2">
+      <div class="card-header">
+        <div><div class="card-title">Reading Exercise Performance</div><div class="card-sub">Latest session results</div></div>
+        <span class="pill live">Live</span>
+      </div>
+      <div id="tableEmpty" class="empty-msg"><strong>· · ·</strong>Exercise results will appear after your first session.</div>
+      <table class="data-table" id="exerciseTableWrap" style="display:none">
+        <thead><tr><th>Exercise</th><th></th><th style="width:100px">Score</th><th style="width:50px;text-align:right">%</th></tr></thead>
+        <tbody id="exerciseTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-label"><span class="sl-dot" style="background:var(--math)"></span>Math</div>
+  <div class="kpi-row" style="margin-bottom:20px">
+    <div class="kpi-card" style="--card-accent:#60a5fa">
+      <div class="kpi-label">Math Score (avg)</div>
+      <div class="kpi-value" id="kpiMath">0<sup>%</sup></div>
+      <div class="kpi-delta" id="kpiMathDelta">No math sessions yet</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:#60a5fa">
+      <div class="kpi-label">Problems Solved</div>
+      <div class="kpi-value" id="kpiProblems">0</div>
+      <div class="kpi-delta" id="kpiProblemsDelta">No problems yet</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:#60a5fa">
+      <div class="kpi-label">Correct Answers</div>
+      <div class="kpi-value" id="kpiCorrect">0<sup>%</sup></div>
+      <div class="kpi-delta" id="kpiCorrectDelta">No attempts yet</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:#60a5fa">
+      <div class="kpi-label">Math Sessions</div>
+      <div class="kpi-value" id="kpiMathSessions">0</div>
+      <div class="kpi-delta" id="kpiMathSessionsDelta">Complete math to begin</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="chart-card full">
+      <div class="card-header">
+        <div><div class="card-title">Math Score Over Time</div><div class="card-sub" id="mathChartSub">Waiting for math sessions…</div></div>
+        <span class="pill math">Live · Math</span>
+      </div>
+      <div id="mathLineEmpty" class="empty-msg"><strong>· · ·</strong>Math scores will appear after your first math session.</div>
+      <canvas id="mathLineChart" height="90" style="display:none"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div><div class="card-title">Topic Mastery</div><div class="card-sub">Avg score per topic</div></div>
+        <span class="pill math">Live</span>
+      </div>
+      <div id="topicEmpty" class="empty-msg"><strong>· · ·</strong>Topic progress will appear as you complete math problems.</div>
+      <div id="topicList" class="topic-list" style="display:none"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div><div class="card-title">Problem Breakdown</div><div class="card-sub">By topic · all time</div></div>
+        <span class="pill math">Live</span>
+      </div>
+      <div id="mathDonutEmpty" class="empty-msg"><strong>· · ·</strong>Problem breakdown will appear here.</div>
+      <canvas id="mathDonut" height="170" style="display:none"></canvas>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="chart-card">
+      <div class="card-header">
+        <div><div class="card-title">Math Stats</div><div class="card-sub">All-time totals</div></div>
+      </div>
+      <div class="math-stats">
+        <div class="math-stat">
+          <div class="math-stat-label">Best Score</div>
+          <div class="math-stat-value" id="mathBest">0<sup>%</sup></div>
+        </div>
+        <div class="math-stat">
+          <div class="math-stat-label">Streak</div>
+          <div class="math-stat-value" id="mathStreak">0</div>
+        </div>
+        <div class="math-stat">
+          <div class="math-stat-label">Total Correct</div>
+          <div class="math-stat-value" id="mathTotalCorrect">0</div>
+        </div>
+        <div class="math-stat">
+          <div class="math-stat-label">Avg Time</div>
+          <div class="math-stat-value" id="mathAvgTime">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="grid-column:span 2">
+      <div class="card-header">
+        <div><div class="card-title">Math Exercise Performance</div><div class="card-sub">Latest math session</div></div>
+        <span class="pill math">Live</span>
+      </div>
+      <div id="mathTableEmpty" class="empty-msg"><strong>· · ·</strong>Math problem results will appear after your first math session.</div>
+      <table class="data-table" id="mathTableWrap" style="display:none">
+        <thead><tr><th>Topic / Problem Type</th><th></th><th style="width:100px">Score</th><th style="width:50px;text-align:right">%</th></tr></thead>
+        <tbody id="mathTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">Progress is saved in your browser, and both reading and math modules feed this dashboard live.</div>
+
+  <footer class="footer-modules dashboard-footer">
+    <a href="focus.html">Focus</a>
+    <a href="math.html">Math</a>
+    <a href="english.html">English</a>
+    <a href="practice.html">Practice</a>
+  </footer>
+</div>
+
+<script>
+const KEY = "starscholars_progress_v2";
+const LEGACY_KEY = "starscholars_progress_v1";
+
+function load() {
+  try {
+    const current = localStorage.getItem(KEY);
+    if (current) return JSON.parse(current);
+
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) {
+      const migrated = migrateLegacyStore(JSON.parse(legacy));
+      save(migrated);
+      return migrated;
+    }
+
+    return fresh();
+  } catch (e) {
+    return fresh();
+  }
+}
+function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+function fresh() {
+  return {
+    sessions: [],
+    exerciseHistory: {},
+    totalSessions: 0,
+    mathSessions: [],
+    mathTopics: {},
+    totalMathSessions: 0,
+    mathStreak: 0,
+    lastMathDate: null
+  };
+}
+
+function migrateLegacyStore(legacy) {
+  const base = fresh();
+  if (!legacy || typeof legacy !== "object") return base;
+
+  base.sessions = Array.isArray(legacy.sessions) ? legacy.sessions : [];
+  base.exerciseHistory = legacy.exerciseHistory && typeof legacy.exerciseHistory === "object" ? legacy.exerciseHistory : {};
+  base.totalSessions = legacy.totalSessions || base.sessions.length;
+  return base;
+}
+
+window.logProgress = function(data) {
+  const store = load();
+  const session = {
+    timestamp: new Date().toISOString(),
+    date: new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
+    readingScore: data.readingScore ?? 0,
+    attentionScore: data.attentionScore ?? 0,
+    onTask: data.onTask ?? 0,
+    offTask: data.offTask ?? 0,
+    transitional: data.transitional ?? 0,
+    exercises: data.exercises ?? []
+  };
+  store.sessions.push(session);
+  store.totalSessions++;
+  session.exercises.forEach((ex) => {
+    if (!store.exerciseHistory[ex.name]) {
+      store.exerciseHistory[ex.name] = { type: ex.type, scores: [], color: ex.color || pickColor(ex.type) };
+    }
+    store.exerciseHistory[ex.name].scores.push(ex.score);
+  });
+  save(store);
+  renderAll();
+  return session;
+};
+
+window.logMath = function(data) {
+  const store = load();
+  const today = new Date().toDateString();
+  if (store.lastMathDate === today) {
+  } else if (store.lastMathDate === new Date(Date.now() - 86400000).toDateString()) {
+    store.mathStreak++;
+  } else {
+    store.mathStreak = 1;
+  }
+  store.lastMathDate = today;
+
+  const session = {
+    timestamp: new Date().toISOString(),
+    date: new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
+    mathScore: data.mathScore ?? 0,
+    problemsSolved: data.problemsSolved ?? 0,
+    correctAnswers: data.correctAnswers ?? 0,
+    avgTimeSeconds: data.avgTimeSeconds ?? null,
+    problems: data.problems ?? []
+  };
+  store.mathSessions.push(session);
+  store.totalMathSessions++;
+  session.problems.forEach((p) => {
+    if (!store.mathTopics[p.topic]) {
+      store.mathTopics[p.topic] = { type: p.type, scores: [], correct: 0, attempts: 0, color: pickMathColor(p.topic) };
+    }
+    store.mathTopics[p.topic].scores.push(p.score ?? (p.correct ? 100 : 0));
+    store.mathTopics[p.topic].attempts++;
+    if (p.correct) store.mathTopics[p.topic].correct++;
+  });
+  save(store);
+  renderAll();
+  return session;
+};
+
+window.logSession = function(data) {
+  if (data.readingScore !== undefined) window.logProgress(data);
+  if (data.mathScore !== undefined) window.logMath(data);
+};
+
+window.resetAll = function() {
+  if (confirm("Reset all StarScholars progress? This can't be undone.")) {
+    localStorage.removeItem(KEY);
+    renderAll();
+  }
+};
+function resetAll() { window.resetAll(); }
+
+const PALETTE = ['#f5c842','#4ecdc4','#a78bfa','#ff9f43','#ff6b6b','#34d399','#f472b6'];
+const MATH_PALETTE = ['#60a5fa','#818cf8','#34d399','#fb923c','#e879f9','#38bdf8','#a3e635'];
+const TYPE_COLOR = {}, MATH_COLOR = {};
+let _ci = 0, _mi = 0;
+function pickColor(t) { if (!TYPE_COLOR[t]) TYPE_COLOR[t] = PALETTE[_ci++ % PALETTE.length]; return TYPE_COLOR[t]; }
+function pickMathColor(t) { if (!MATH_COLOR[t]) MATH_COLOR[t] = MATH_PALETTE[_mi++ % MATH_PALETTE.length]; return MATH_COLOR[t]; }
+
+Chart.defaults.color = "#6a7891";
+Chart.defaults.font.family = "Sora, sans-serif";
+Chart.defaults.font.size = 11;
+
+let rChart, aChart, dChart, ringChart, mLineChart, mDonutChart;
+
+function initCharts() {
+  rChart = new Chart(document.getElementById("readingChart"), {
+    type: "line",
+    data: { labels: [], datasets: [{ label: "Reading", data: [], borderColor: "#f5c842", backgroundColor: "rgba(245,200,66,0.08)", pointBackgroundColor: "#f5c842", pointRadius: 5, pointHoverRadius: 7, tension: .4, fill: true, borderWidth: 2.5 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { color: "rgba(13,32,61,0.06)" }, border: { display: false } }, y: { min: 0, max: 100, grid: { color: "rgba(13,32,61,0.06)" }, border: { display: false }, ticks: { callback: v => v + "%" } } } }
+  });
+  aChart = new Chart(document.getElementById("attentionChart"), {
+    type: "bar",
+    data: { labels: [], datasets: [{ label: "Attention", data: [], backgroundColor: [], borderRadius: 6, borderSkipped: false }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false } }, y: { min: 0, max: 100, grid: { color: "rgba(13,32,61,0.06)" }, border: { display: false }, ticks: { callback: v => v + "%" } } } }
+  });
+  dChart = new Chart(document.getElementById("exerciseDonut"), {
+    type: "doughnut",
+    data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderColor: "#f5f9ff", borderWidth: 3, hoverOffset: 8 }] },
+    options: { cutout: "68%", responsive: true, plugins: { legend: { position: "bottom", labels: { padding: 12, boxWidth: 10, boxHeight: 10, font: { size: 11 } } } } }
+  });
+  ringChart = new Chart(document.getElementById("attentionRing"), {
+    type: "doughnut",
+    data: { labels: ["On-task", "Off-task", "Transitional"], datasets: [{ data: [0, 0, 100], backgroundColor: ["#4ecdc4cc", "#ff6b6b99", "rgba(13,32,61,0.10)"], borderColor: "#f5f9ff", borderWidth: 3 }] },
+    options: { cutout: "75%", responsive: true, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+  });
+  mLineChart = new Chart(document.getElementById("mathLineChart"), {
+    type: "line",
+    data: { labels: [], datasets: [{ label: "Math Score", data: [], borderColor: "#60a5fa", backgroundColor: "rgba(96,165,250,0.08)", pointBackgroundColor: "#60a5fa", pointRadius: 5, pointHoverRadius: 7, tension: .4, fill: true, borderWidth: 2.5 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { color: "rgba(13,32,61,0.06)" }, border: { display: false } }, y: { min: 0, max: 100, grid: { color: "rgba(13,32,61,0.06)" }, border: { display: false }, ticks: { callback: v => v + "%" } } } }
+  });
+  mDonutChart = new Chart(document.getElementById("mathDonut"), {
+    type: "doughnut",
+    data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderColor: "#f5f9ff", borderWidth: 3, hoverOffset: 8 }] },
+    options: { cutout: "68%", responsive: true, plugins: { legend: { position: "bottom", labels: { padding: 12, boxWidth: 10, boxHeight: 10, font: { size: 11 } } } } }
+  });
+}
+
+function renderAll() {
+  const store = load();
+  const sessions = store.sessions;
+  const n = sessions.length;
+  const ms = store.mathSessions;
+  const mn = ms.length;
+
+  const parts = [];
+  if (n > 0) parts.push(`${n} reading session${n > 1 ? "s" : ""}`);
+  if (mn > 0) parts.push(`${mn} math session${mn > 1 ? "s" : ""}`);
+  document.getElementById("sessionSubtitle").textContent = parts.length ? `${parts.join(" · ")} tracked` : "Nothing tracked yet. Once you start using the tools, your progress will show up here.";
+
+  renderReading(store, sessions, n);
+  renderMath(store, ms, mn);
+}
+
+function renderReading(store, sessions, n) {
+  if (n === 0) {
+    ["kpiReading", "kpiAttention", "kpiExercise"].forEach((id) => {
+      document.getElementById(id).innerHTML = "0<sup>%</sup>";
+      document.getElementById(id + "Delta").textContent = "No sessions yet";
+      document.getElementById(id + "Delta").className = "kpi-delta";
+    });
+    document.getElementById("kpiSessions").textContent = "0";
+    document.getElementById("kpiSessionsDelta").textContent = "Complete exercises to begin";
+  } else {
+    const latest = sessions[n - 1];
+    const prev = n > 1 ? sessions[n - 2] : null;
+    const rAvg = Math.round(sessions.reduce((a, s) => a + s.readingScore, 0) / n);
+    document.getElementById("kpiReading").innerHTML = `${rAvg}<sup>%</sup>`;
+    setDelta("kpiReadingDelta", prev ? latest.readingScore - prev.readingScore : null, "first session!");
+
+    const aAvg = Math.round(sessions.reduce((a, s) => a + s.attentionScore, 0) / n);
+    document.getElementById("kpiAttention").innerHTML = `${aAvg}<sup>%</sup>`;
+    setDelta("kpiAttentionDelta", prev ? latest.attentionScore - prev.attentionScore : null, "first session!");
+
+    const allEx = sessions.flatMap((s) => s.exercises.map((e) => e.score));
+    const exAvg = allEx.length ? Math.round(allEx.reduce((a, v) => a + v, 0) / allEx.length) : 0;
+    document.getElementById("kpiExercise").innerHTML = `${exAvg}<sup>%</sup>`;
+    document.getElementById("kpiExerciseDelta").textContent = `latest: ${latest.exercises.length ? Math.round(latest.exercises.reduce((a, e) => a + e.score, 0) / latest.exercises.length) : 0}%`;
+    document.getElementById("kpiExerciseDelta").className = "kpi-delta";
+    document.getElementById("kpiSessions").textContent = n;
+    document.getElementById("kpiSessionsDelta").textContent = n === 1 ? "First session!" : "Keep it up!";
+  }
+
+  toggle("readingEmpty", "readingChart", n > 0);
+  document.getElementById("readingChartSub").textContent = n > 0 ? `Session-by-session · ${n} total` : "Waiting for sessions…";
+  if (n > 0) {
+    rChart.data.labels = sessions.map((_, i) => `S${i + 1}`);
+    rChart.data.datasets[0].data = sessions.map((s) => s.readingScore);
+    rChart.update();
+  }
+
+  toggle("attentionEmpty", "attentionChart", n > 0);
+  document.getElementById("attentionChartSub").textContent = n > 0 ? `Session-by-session · ${n} total` : "Waiting for sessions…";
+  if (n > 0) {
+    const scores = sessions.map((s) => s.attentionScore);
+    aChart.data.labels = sessions.map((_, i) => `S${i + 1}`);
+    aChart.data.datasets[0].data = scores;
+    aChart.data.datasets[0].backgroundColor = scores.map((v) => v >= 78 ? "rgba(78,205,196,0.75)" : v >= 60 ? "rgba(245,200,66,0.65)" : "rgba(255,107,107,0.65)");
+    aChart.update();
+  }
+
+  const exNames = Object.keys(store.exerciseHistory);
+  toggle("donutEmpty", "exerciseDonut", exNames.length > 0);
+  if (exNames.length > 0) {
+    dChart.data.labels = exNames;
+    dChart.data.datasets[0].data = exNames.map((k) => store.exerciseHistory[k].scores.length);
+    dChart.data.datasets[0].backgroundColor = exNames.map((k) => (store.exerciseHistory[k].color || "#f5c842") + "cc");
+    dChart.update();
+  }
+
+  if (n > 0) {
+    const latest = sessions[n - 1];
+    const on = latest.onTask || 0;
+    const off = latest.offTask || 0;
+    ringChart.data.datasets[0].data = [on, off, Math.max(0, 100 - on - off)];
+    ringChart.update();
+    document.getElementById("ringNum").textContent = on;
+    document.getElementById("rOnTask").textContent = `${on}%`;
+    document.getElementById("rOffTask").textContent = `${off}%`;
+    document.getElementById("rTransit").textContent = `${Math.max(0, 100 - on - off)}%`;
+  }
+
+  const latestExercises = n > 0 ? sessions[n - 1].exercises : [];
+  const showTable = latestExercises.length > 0;
+  document.getElementById("tableEmpty").style.display = showTable ? "none" : "block";
+  document.getElementById("exerciseTableWrap").style.display = showTable ? "table" : "none";
+  if (showTable) {
+    const tbody = document.getElementById("exerciseTable");
+    tbody.innerHTML = "";
+    latestExercises.forEach((ex) => {
+      const bc = ex.score >= 85 ? "#4ecdc4" : ex.score >= 70 ? "#f5c842" : "#ff6b6b";
+      tbody.innerHTML += `<tr>
+        <td><div class="ex-name">${ex.name}</div><div class="ex-type">${ex.type}</div></td>
+        <td><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${ex.score}%;background:${bc}"></div></div></td>
+        <td class="score-num">${ex.score}%</td>
+      </tr>`;
+    });
+  }
+}
+
+function renderMath(store, ms, mn) {
+  if (mn === 0) {
+    ["kpiMath", "kpiCorrect"].forEach((id) => {
+      document.getElementById(id).innerHTML = "0<sup>%</sup>";
+      document.getElementById(id + "Delta").textContent = "No math sessions yet";
+      document.getElementById(id + "Delta").className = "kpi-delta";
+    });
+    document.getElementById("kpiProblems").textContent = "0";
+    document.getElementById("kpiProblemsDelta").textContent = "No problems yet";
+    document.getElementById("kpiMathSessions").textContent = "0";
+    document.getElementById("kpiMathSessionsDelta").textContent = "Complete math to begin";
+  } else {
+    const latest = ms[mn - 1];
+    const prev = mn > 1 ? ms[mn - 2] : null;
+    const mAvg = Math.round(ms.reduce((a, s) => a + s.mathScore, 0) / mn);
+    document.getElementById("kpiMath").innerHTML = `${mAvg}<sup>%</sup>`;
+    setDelta("kpiMathDelta", prev ? latest.mathScore - prev.mathScore : null, "first math session!");
+
+    const totalProblems = ms.reduce((a, s) => a + s.problemsSolved, 0);
+    document.getElementById("kpiProblems").textContent = totalProblems;
+    document.getElementById("kpiProblemsDelta").textContent = `+${latest.problemsSolved} this session`;
+    document.getElementById("kpiProblemsDelta").className = "kpi-delta";
+
+    const totalCorrect = ms.reduce((a, s) => a + s.correctAnswers, 0);
+    const pctCorrect = totalProblems ? Math.round(totalCorrect / totalProblems * 100) : 0;
+    document.getElementById("kpiCorrect").innerHTML = `${pctCorrect}<sup>%</sup>`;
+    document.getElementById("kpiCorrectDelta").textContent = `${totalCorrect} of ${totalProblems} correct`;
+    document.getElementById("kpiCorrectDelta").className = "kpi-delta";
+
+    document.getElementById("kpiMathSessions").textContent = mn;
+    document.getElementById("kpiMathSessionsDelta").textContent = mn === 1 ? "First math session!" : "Keep it up!";
+  }
+
+  toggle("mathLineEmpty", "mathLineChart", mn > 0);
+  document.getElementById("mathChartSub").textContent = mn > 0 ? `Session-by-session · ${mn} total` : "Waiting for math sessions…";
+  if (mn > 0) {
+    mLineChart.data.labels = ms.map((_, i) => `M${i + 1}`);
+    mLineChart.data.datasets[0].data = ms.map((s) => s.mathScore);
+    mLineChart.update();
+  }
+
+  const topicNames = Object.keys(store.mathTopics);
+  const showTopics = topicNames.length > 0;
+  document.getElementById("topicEmpty").style.display = showTopics ? "none" : "block";
+  document.getElementById("topicList").style.display = showTopics ? "flex" : "none";
+  if (showTopics) {
+    const tl = document.getElementById("topicList");
+    tl.innerHTML = "";
+    topicNames.forEach((t) => {
+      const td = store.mathTopics[t];
+      const avg = Math.round(td.scores.reduce((a, v) => a + v, 0) / td.scores.length);
+      const acc = Math.round(td.correct / td.attempts * 100);
+      tl.innerHTML += `<div class="topic-row">
+        <div class="topic-header">
+          <span class="topic-name">${t}</span>
+          <span class="topic-score">${avg}%</span>
+        </div>
+        <div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${avg}%;background:${td.color}"></div></div>
+        <div class="topic-attempts">${td.attempts} attempt${td.attempts > 1 ? "s" : ""} · ${acc}% accuracy</div>
+      </div>`;
+    });
+  }
+
+  toggle("mathDonutEmpty", "mathDonut", topicNames.length > 0);
+  if (topicNames.length > 0) {
+    mDonutChart.data.labels = topicNames;
+    mDonutChart.data.datasets[0].data = topicNames.map((t) => store.mathTopics[t].attempts);
+    mDonutChart.data.datasets[0].backgroundColor = topicNames.map((t) => (store.mathTopics[t].color || "#60a5fa") + "cc");
+    mDonutChart.update();
+  }
+
+  if (mn > 0) {
+    const best = Math.max(...ms.map((s) => s.mathScore));
+    document.getElementById("mathBest").innerHTML = `${best}<sup>%</sup>`;
+    document.getElementById("mathStreak").textContent = store.mathStreak || 0;
+    document.getElementById("mathTotalCorrect").textContent = ms.reduce((a, s) => a + s.correctAnswers, 0);
+    const timeSessions = ms.filter((s) => s.avgTimeSeconds !== null);
+    if (timeSessions.length) {
+      const avgT = Math.round(timeSessions.reduce((a, s) => a + s.avgTimeSeconds, 0) / timeSessions.length);
+      document.getElementById("mathAvgTime").textContent = avgT < 60 ? `${avgT}s` : `${Math.floor(avgT / 60)}m${avgT % 60}s`;
+    } else {
+      document.getElementById("mathAvgTime").textContent = "—";
+    }
+  }
+
+  const latestProblems = mn > 0 ? ms[mn - 1].problems : [];
+  const showMathTable = latestProblems.length > 0;
+  document.getElementById("mathTableEmpty").style.display = showMathTable ? "none" : "block";
+  document.getElementById("mathTableWrap").style.display = showMathTable ? "table" : "none";
+  if (showMathTable) {
+    const tbody = document.getElementById("mathTable");
+    tbody.innerHTML = "";
+    latestProblems.forEach((p) => {
+      const sc = p.score ?? (p.correct ? 100 : 0);
+      const bc = sc >= 85 ? "#60a5fa" : sc >= 70 ? "#f5c842" : "#ff6b6b";
+      tbody.innerHTML += `<tr>
+        <td><div class="ex-name">${p.topic}</div><div class="ex-type">${p.type || ""} ${p.correct ? "correct" : "needs work"}</div></td>
+        <td><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${sc}%;background:${bc}"></div></div></td>
+        <td class="score-num">${sc}%</td>
+      </tr>`;
+    });
+  }
+}
+
+function toggle(emptyId, canvasId, show) {
+  document.getElementById(emptyId).style.display = show ? "none" : "block";
+  document.getElementById(canvasId).style.display = show ? "block" : "none";
+}
+
+function setDelta(id, delta, fallback) {
+  const el = document.getElementById(id);
+  if (delta === null) { el.textContent = fallback; el.className = "kpi-delta"; return; }
+  if (delta > 0) { el.textContent = `↑ +${delta}% from last session`; el.className = "kpi-delta up"; }
+  else if (delta < 0) { el.textContent = `↓ ${delta}% from last session`; el.className = "kpi-delta down"; }
+  else { el.textContent = "→ same as last session"; el.className = "kpi-delta"; }
+}
+
+initCharts();
+renderAll();
+window.addEventListener("storage", (event) => { if (event.key === KEY) renderAll(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderAll(); });
+</script>
+</body>
+</html>

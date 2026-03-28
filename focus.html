@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus | StarScholars</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .focus-shell {
+            display: grid;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .focus-panel,
+        .focus-card {
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .focus-panel {
+            padding: 34px;
+        }
+
+        .focus-grid,
+        .focus-bottom {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .focus-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .focus-kpi {
+            padding: 18px 20px;
+            border-radius: 22px;
+            border: 1px solid rgba(13, 32, 61, 0.08);
+            background: rgba(244, 249, 255, 0.98);
+        }
+
+        .focus-kpi-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+        }
+
+        .focus-kpi-value {
+            margin-top: 10px;
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 2.3rem;
+            line-height: 1;
+            color: var(--navy-900);
+        }
+
+        .focus-kpi-note {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: rgba(19, 35, 62, 0.72);
+        }
+
+        .focus-controls {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr 0.8fr;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .focus-field {
+            display: grid;
+            gap: 10px;
+        }
+
+        .focus-field label,
+        .focus-card-label {
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+        }
+
+        .focus-input,
+        .focus-select {
+            min-height: 54px;
+            width: 100%;
+            padding: 0 16px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .focus-actions,
+        .focus-markers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .focus-actions .button,
+        .focus-markers .button {
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .focus-card {
+            padding: 24px 26px;
+        }
+
+        .focus-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .focus-card h3 {
+            margin-bottom: 0;
+        }
+
+        .focus-pill {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(108, 174, 242, 0.12);
+            color: var(--navy-800);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .focus-timer {
+            display: grid;
+            place-items: center;
+            min-height: 220px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(244, 249, 255, 0.95), rgba(230, 239, 250, 0.96));
+            border: 1px solid rgba(13, 32, 61, 0.08);
+        }
+
+        .focus-time {
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: clamp(3rem, 9vw, 5rem);
+            line-height: 0.92;
+            color: var(--navy-900);
+        }
+
+        .focus-status {
+            margin-top: 10px;
+            font-size: 0.98rem;
+            color: rgba(19, 35, 62, 0.76);
+        }
+
+        .focus-stats-list,
+        .focus-session-list {
+            display: grid;
+            gap: 12px;
+            margin: 14px 0 0;
+            padding-left: 18px;
+        }
+
+        .focus-stats-list li,
+        .focus-session-list li {
+            line-height: 1.7;
+        }
+
+        .focus-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .focus-table th,
+        .focus-table td {
+            padding: 12px 0;
+            text-align: left;
+            border-bottom: 1px solid rgba(13, 32, 61, 0.08);
+        }
+
+        .focus-table th {
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+        }
+
+        .focus-table td {
+            font-size: 0.96rem;
+            color: rgba(19, 35, 62, 0.84);
+        }
+
+        .focus-empty {
+            color: rgba(19, 35, 62, 0.65);
+            line-height: 1.75;
+        }
+
+        @media (max-width: 980px) {
+            .focus-kpis,
+            .focus-controls,
+            .focus-grid,
+            .focus-bottom {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="module-page">
+    <div class="page-shell">
+        <header class="topbar">
+            <details class="menu">
+                <summary>Menu</summary>
+                <div class="menu-panel">
+                    <a href="login.html">Sign In</a>
+                    <a href="dashboard.html">Check Dashboard</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+            <a class="brand" href="index.html">StarScholars</a>
+        </header>
+
+        <main class="focus-shell">
+            <section class="focus-panel">
+                <p class="eyebrow">Focus Space</p>
+                <h1>Focus</h1>
+                <p class="page-intro">Track a real study sprint, mark distractions when they happen, and save each session so your dashboard shows how your focus is holding up over time.</p>
+
+                <div class="page-actions">
+                    <a class="button button-solid" href="dashboard.html">Back To Dashboard</a>
+                    <a class="button button-ghost" href="index.html">Back Home</a>
+                </div>
+
+                <div class="focus-kpis">
+                    <article class="focus-kpi">
+                        <div class="focus-kpi-label">Current Score</div>
+                        <div class="focus-kpi-value" id="focus-score">0%</div>
+                        <div class="focus-kpi-note" id="focus-score-note">Start a session to begin tracking.</div>
+                    </article>
+                    <article class="focus-kpi">
+                        <div class="focus-kpi-label">Sessions</div>
+                        <div class="focus-kpi-value" id="focus-session-count">0</div>
+                        <div class="focus-kpi-note">Saved focus sessions in this browser.</div>
+                    </article>
+                    <article class="focus-kpi">
+                        <div class="focus-kpi-label">On Task</div>
+                        <div class="focus-kpi-value" id="focus-on-task">0m</div>
+                        <div class="focus-kpi-note">Tracked focused time across sessions.</div>
+                    </article>
+                    <article class="focus-kpi">
+                        <div class="focus-kpi-label">Distractions</div>
+                        <div class="focus-kpi-value" id="focus-distractions">0</div>
+                        <div class="focus-kpi-note">Times you marked a drift or interruption.</div>
+                    </article>
+                </div>
+
+                <div class="focus-controls">
+                    <div class="focus-field">
+                        <label for="focus-task">Current Task</label>
+                        <input id="focus-task" class="focus-input" type="text" value="Finish homework reading" placeholder="What are you trying to stay focused on?">
+                    </div>
+                    <div class="focus-field">
+                        <label for="focus-length">Session Length</label>
+                        <select id="focus-length" class="focus-select">
+                            <option value="10">10 minutes</option>
+                            <option value="15" selected>15 minutes</option>
+                            <option value="20">20 minutes</option>
+                            <option value="25">25 minutes</option>
+                            <option value="30">30 minutes</option>
+                        </select>
+                    </div>
+                    <div class="focus-field">
+                        <label for="focus-mode">Session Mode</label>
+                        <select id="focus-mode" class="focus-select">
+                            <option value="quiet">Quiet Work</option>
+                            <option value="reading">Reading</option>
+                            <option value="homework">Homework</option>
+                            <option value="review">Review</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="focus-actions">
+                    <button class="button button-solid" id="focus-start-btn" type="button">Start Session</button>
+                    <button class="button button-ghost" id="focus-pause-btn" type="button">Pause</button>
+                    <button class="button button-ghost" id="focus-end-btn" type="button">End Session</button>
+                    <button class="button button-ghost" id="focus-reset-btn" type="button">Reset Current</button>
+                </div>
+
+                <div class="focus-markers">
+                    <button class="button button-solid" id="focus-on-track-btn" type="button">Mark On Track</button>
+                    <button class="button button-ghost" id="focus-drift-btn" type="button">Mark Drift</button>
+                    <button class="button button-ghost" id="focus-break-btn" type="button">Short Break</button>
+                </div>
+
+                <p id="focus-feedback" class="form-feedback">Set your task and press Start Session when you are ready.</p>
+            </section>
+
+            <section class="focus-grid">
+                <article class="focus-card">
+                    <div class="focus-card-header">
+                        <div>
+                            <p class="focus-card-label">Live Session</p>
+                            <h3>Focus Timer</h3>
+                        </div>
+                        <span class="focus-pill" id="focus-live-status">Ready</span>
+                    </div>
+                    <div class="focus-timer">
+                        <div>
+                            <div class="focus-time" id="focus-timer">15:00</div>
+                            <div class="focus-status" id="focus-timer-note">No session is running yet.</div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-card-header">
+                        <div>
+                            <p class="focus-card-label">Session Notes</p>
+                            <h3>Focus Coach</h3>
+                        </div>
+                        <span class="focus-pill">Live</span>
+                    </div>
+                    <ul class="focus-stats-list" id="focus-coach-list">
+                        <li>Pick one task before you start.</li>
+                        <li>Use Mark Drift whenever your attention slips.</li>
+                        <li>End the session to save it to the dashboard.</li>
+                    </ul>
+                </article>
+            </section>
+
+            <section class="focus-bottom">
+                <article class="focus-card">
+                    <div class="focus-card-header">
+                        <div>
+                            <p class="focus-card-label">Trends</p>
+                            <h3>Focus Score Over Time</h3>
+                        </div>
+                        <span class="focus-pill">Saved</span>
+                    </div>
+                    <canvas id="focus-line-chart" height="150"></canvas>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-card-header">
+                        <div>
+                            <p class="focus-card-label">Breakdown</p>
+                            <h3>Session Balance</h3>
+                        </div>
+                        <span class="focus-pill">Saved</span>
+                    </div>
+                    <canvas id="focus-donut-chart" height="150"></canvas>
+                </article>
+            </section>
+
+            <section class="focus-card">
+                <div class="focus-card-header">
+                    <div>
+                        <p class="focus-card-label">Recent Work</p>
+                        <h3>Saved Sessions</h3>
+                    </div>
+                    <span class="focus-pill">History</span>
+                </div>
+                <div id="focus-history-empty" class="focus-empty">Your saved focus sessions will show here after you complete one.</div>
+                <table class="focus-table" id="focus-history-table" style="display:none">
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Mode</th>
+                            <th>Score</th>
+                            <th>On Task</th>
+                            <th>Distractions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="focus-history-body"></tbody>
+                </table>
+            </section>
+        </main>
+
+        <footer class="footer-modules">
+            <a href="focus.html">Focus</a>
+            <a href="math.html">Math</a>
+            <a href="english.html">English</a>
+            <a href="practice.html">Practice</a>
+        </footer>
+    </div>
+    <script src="focus-module.js"></script>
+</body>
+</html>

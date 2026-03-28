@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math | StarScholars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .math-lab {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+            gap: 22px;
+            flex: 1;
+        }
+
+        .math-panel,
+        .math-side {
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .math-panel {
+            padding: 28px;
+        }
+
+        .math-side {
+            padding: 22px;
+            display: grid;
+            gap: 18px;
+            align-content: start;
+        }
+
+        .math-input label,
+        .math-section-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+        }
+
+        .math-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 16px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--ink);
+            font: inherit;
+            line-height: 1.7;
+            resize: vertical;
+        }
+
+        .math-textarea:focus {
+            outline: 2px solid rgba(79, 152, 234, 0.24);
+            border-color: rgba(79, 152, 234, 0.4);
+        }
+
+        .math-module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .math-card {
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            border-radius: 22px;
+            border: 1px solid rgba(13, 32, 61, 0.08);
+            background: rgba(244, 249, 255, 0.96);
+        }
+
+        .math-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(108, 174, 242, 0.08), transparent 60%);
+            pointer-events: none;
+        }
+
+        .math-icon {
+            font-size: 1.45rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .math-card h3 {
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        .math-card p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(19, 35, 62, 0.8);
+        }
+
+        .math-card .button {
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .math-output,
+        .math-log,
+        .math-stats {
+            padding: 18px 20px;
+            border-radius: 22px;
+            background: rgba(244, 249, 255, 0.96);
+            border: 1px solid rgba(13, 32, 61, 0.08);
+        }
+
+        .math-output p,
+        .math-stats p {
+            margin: 0;
+            line-height: 1.75;
+            color: rgba(19, 35, 62, 0.84);
+        }
+
+        .math-log-list,
+        .math-stats-list {
+            display: grid;
+            gap: 10px;
+            margin: 12px 0 0;
+            padding-left: 18px;
+        }
+
+        .math-log-list li,
+        .math-stats-list li {
+            line-height: 1.65;
+        }
+
+        .math-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .math-kicker {
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+        }
+
+        @media (max-width: 980px) {
+            .math-lab {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .math-module-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="module-page">
+    <div class="page-shell">
+        <header class="topbar">
+            <details class="menu">
+                <summary>Menu</summary>
+                <div class="menu-panel">
+                    <a href="login.html">Sign In</a>
+                    <a href="dashboard.html">Check Dashboard</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+            <a class="brand" href="index.html">StarScholars</a>
+        </header>
+
+        <main class="math-lab">
+            <section class="math-panel">
+                <p class="eyebrow">Math Space</p>
+                <h1>Math</h1>
+                <p class="page-intro">Paste in a word problem, notes, or a practice question and use the tools below to break it down, organize the numbers, and figure out what to do next.</p>
+
+                <div class="page-actions">
+                    <a class="button button-solid" href="dashboard.html">Back To Dashboard</a>
+                    <a class="button button-ghost" href="index.html">Back Home</a>
+                </div>
+
+                <div class="math-input feature-card">
+                    <label for="math-source">Math Problem Or Notes</label>
+                    <textarea id="math-source" class="math-textarea" placeholder="Paste a math word problem, assignment directions, or your own notes here.">A school fundraiser sold 48 tickets on Friday and 67 tickets on Saturday. Each ticket cost $12. How much money did the fundraiser make altogether?</textarea>
+                </div>
+
+                <div class="math-module-grid">
+                    <article class="math-card" id="math-card-breakdown">
+                        <span class="math-icon">01</span>
+                        <h3>Problem Breakdown</h3>
+                        <p>Turns a word problem into a cleaner, easier-to-follow version.</p>
+                        <button class="button button-solid" type="button" id="math-breakdown-btn">Break It Down</button>
+                    </article>
+
+                    <article class="math-card" id="math-card-numbers">
+                        <span class="math-icon">02</span>
+                        <h3>Key Numbers</h3>
+                        <p>Pulls out the numbers, units, and math clues from the problem.</p>
+                        <button class="button button-solid" type="button" id="math-numbers-btn">Find Numbers</button>
+                    </article>
+
+                    <article class="math-card" id="math-card-strategy">
+                        <span class="math-icon">03</span>
+                        <h3>Strategy Coach</h3>
+                        <p>Suggests what operation or first step makes the most sense.</p>
+                        <button class="button button-solid" type="button" id="math-strategy-btn">Coach Me</button>
+                    </article>
+
+                    <article class="math-card" id="math-card-check">
+                        <span class="math-icon">04</span>
+                        <h3>Quick Check</h3>
+                        <p>Gives you a short self-check question before you solve it.</p>
+                        <button class="button button-solid" type="button" id="math-check-btn">Check Understanding</button>
+                    </article>
+
+                    <article class="math-card" id="math-card-answer">
+                        <span class="math-icon">🎯</span>
+                        <h3>Answer Finder</h3>
+                        <p>Tries to solve straightforward word problems and shows the final answer.</p>
+                        <button class="button button-solid" type="button" id="math-answer-btn">Find Answer</button>
+                    </article>
+                </div>
+
+                <div class="math-actions">
+                    <button class="button button-ghost" type="button" id="math-example-btn">Load Example</button>
+                    <button class="button button-ghost" type="button" id="math-clear-btn">Clear Workspace</button>
+                </div>
+            </section>
+
+            <aside class="math-side">
+                <section class="math-output">
+                    <div class="math-kicker">Math Help</div>
+                    <h3>Cleaned Up Problem</h3>
+                    <p id="math-cleaned-text">Your simplified problem will appear here.</p>
+                </section>
+
+                <section class="math-output">
+                    <div class="math-kicker">Answer</div>
+                    <h3>Answer Finder</h3>
+                    <p id="math-answer-text">Your answer will appear here when the problem is simple enough to solve automatically.</p>
+                </section>
+
+                <section class="math-stats">
+                    <div class="math-kicker">What To Notice</div>
+                    <ul class="math-stats-list" id="math-stats-list">
+                        <li>The numbers and clues will appear here.</li>
+                    </ul>
+                </section>
+
+                <section class="math-log">
+                    <div class="math-kicker">Next Step</div>
+                    <ul class="math-log-list" id="math-log-list">
+                        <li>Use one of the math tools to get started.</li>
+                    </ul>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="footer-modules">
+            <a href="focus.html">Focus</a>
+            <a href="math.html">Math</a>
+            <a href="english.html">English</a>
+            <a href="practice.html">Practice</a>
+        </footer>
+    </div>
+    <script src="math-module.js"></script>
+</body>
+</html>

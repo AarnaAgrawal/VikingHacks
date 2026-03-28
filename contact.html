@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | StarScholars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="module-page">
+    <div class="page-shell">
+        <header class="topbar">
+            <details class="menu">
+                <summary>Menu</summary>
+                <div class="menu-panel">
+                    <a href="login.html">Sign In</a>
+                    <a href="dashboard.html">Check Dashboard</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+            <a class="brand" href="index.html">StarScholars</a>
+        </header>
+
+        <main class="page-layout">
+            <section class="content-card">
+                <p class="eyebrow">Need Help? 💬</p>
+                <h1>Contact</h1>
+                <p class="page-intro">If something feels confusing, broken, or just kinda off, this is the place to say something.</p>
+                <div class="page-actions">
+                    <a class="button button-solid" href="dashboard.html">Back To Dashboard</a>
+                    <a class="button button-solid" href="index.html">Back Home</a>
+                </div>
+
+                <article class="tool-card feature-card">
+                    <h3>Send Feedback 💙</h3>
+                    <p>Send a quick note if you have an idea, need help, or want to point out something that should be fixed.</p>
+
+                    <form class="login-form" id="contact-form">
+                        <label>
+                            Your Name
+                            <input id="contact-name" type="text" placeholder="Enter your name">
+                        </label>
+
+                        <label>
+                            Your Email
+                            <input id="contact-email" type="email" placeholder="Enter your email">
+                        </label>
+
+                        <label>
+                            Message Type
+                            <select id="contact-type" class="tool-select">
+                                <option>General Question</option>
+                                <option>Feedback</option>
+                                <option>Bug Report</option>
+                                <option>Study Help</option>
+                            </select>
+                        </label>
+
+                        <label class="field-block">
+                            Your Message
+                            <textarea id="contact-message" class="tool-textarea" placeholder="Write your message here..."></textarea>
+                        </label>
+
+                        <button id="contact-submit" class="button button-solid" type="submit">Send Message</button>
+                    </form>
+
+                    <p id="contact-feedback" class="form-feedback">Fill this out and hit send when you're ready.</p>
+                </article>
+            </section>
+            <aside class="tool-grid">
+                <article class="tool-card">
+                    <h3>Contact Info</h3>
+                    <ul>
+                        <li>Email: support@starscholarshelp.com</li>
+                        <li>Student Help Desk: (555) 214-9087</li>
+                        <li>Reply Hours: Monday to Friday, 3:30 PM to 6:00 PM</li>
+                        <li>Location: Virtual Student Support Room</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>You Can Reach Out About</h3>
+                    <ul>
+                        <li>Questions about assignments or study tools</li>
+                        <li>Something on the site not working the way it should</li>
+                        <li>Ideas for tools that would actually help students</li>
+                        <li>Help using the English, focus, or practice pages</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Office Hours 🕒</h3>
+                    <ul>
+                        <li>Homework support on Tuesdays</li>
+                        <li>Reading help on Wednesdays</li>
+                        <li>Study planning check-ins on Fridays</li>
+                    </ul>
+                </article>
+            </aside>
+        </main>
+
+        <footer class="footer-modules">
+            <a href="focus.html">Focus</a>
+            <a href="math.html">Math</a>
+            <a href="english.html">English</a>
+            <a href="practice.html">Practice</a>
+        </footer>
+    </div>
+    <script src="contact.js"></script>
+</body>
+</html>

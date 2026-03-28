@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice | StarScholars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .practice-lab {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+            gap: 22px;
+            flex: 1;
+        }
+
+        .practice-main,
+        .practice-side {
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .practice-main {
+            padding: 30px;
+        }
+
+        .practice-side {
+            padding: 22px;
+            display: grid;
+            gap: 18px;
+            align-content: start;
+        }
+
+        .practice-hero {
+            margin-bottom: 24px;
+        }
+
+        .practice-actions,
+        .practice-mode-actions,
+        .practice-submit-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .practice-actions {
+            margin-top: 22px;
+        }
+
+        .practice-mode-actions {
+            margin-top: 20px;
+        }
+
+        .practice-mode-actions .button,
+        .practice-submit-row .button {
+            min-width: 160px;
+        }
+
+        .practice-card,
+        .practice-panel {
+            padding: 20px;
+            border-radius: 22px;
+            background: rgba(244, 249, 255, 0.96);
+            border: 1px solid rgba(13, 32, 61, 0.08);
+        }
+
+        .practice-label {
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+        }
+
+        .topic-grid,
+        .option-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .topic-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 16px;
+        }
+
+        .option-grid {
+            margin-top: 18px;
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--ink);
+        }
+
+        .practice-input {
+            width: 100%;
+            min-height: 52px;
+            padding: 0 16px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--ink);
+            font: inherit;
+            margin-top: 16px;
+        }
+
+        .practice-input:focus {
+            outline: 2px solid rgba(79, 152, 234, 0.24);
+            border-color: rgba(79, 152, 234, 0.4);
+        }
+
+        .practice-feedback {
+            margin-top: 16px;
+        }
+
+        .practice-hidden {
+            display: none;
+        }
+
+        .practice-option.selected {
+            background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+            color: var(--white);
+        }
+
+        .practice-stat-list {
+            display: grid;
+            gap: 10px;
+            margin: 12px 0 0;
+            padding-left: 18px;
+        }
+
+        .practice-stat-list li {
+            line-height: 1.7;
+        }
+
+        @media (max-width: 980px) {
+            .practice-lab {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .topic-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="module-page">
+    <div class="page-shell">
+        <header class="topbar">
+            <details class="menu">
+                <summary>Menu</summary>
+                <div class="menu-panel">
+                    <a href="login.html">Sign In</a>
+                    <a href="dashboard.html">Check Dashboard</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+            <a class="brand" href="index.html">StarScholars</a>
+        </header>
+
+        <main class="practice-lab">
+            <section class="practice-main">
+                <div class="practice-hero">
+                    <p class="eyebrow">Practice Space</p>
+                    <h1>Practice</h1>
+                    <p class="page-intro">This practice tool adapts as you go, so you can switch between math and reading, answer questions, and keep building confidence without leaving the page.</p>
+                    <div class="practice-actions">
+                        <a class="button button-solid" href="dashboard.html">Back To Dashboard</a>
+                        <a class="button button-ghost" href="index.html">Back Home</a>
+                    </div>
+                </div>
+
+                <section class="practice-card" id="practice-home">
+                    <div class="practice-label">Choose A Mode</div>
+                    <h3>How Do You Want To Practice?</h3>
+                    <p class="page-intro">Pick a lane and the tool will keep serving questions as you answer.</p>
+                    <div class="practice-mode-actions">
+                        <button class="button button-solid" type="button" id="practice-math-btn">Math</button>
+                        <button class="button button-ghost" type="button" id="practice-reading-btn">Reading</button>
+                    </div>
+                </section>
+
+                <section class="practice-card practice-hidden" id="practice-topics">
+                    <div class="practice-label">Math Topics</div>
+                    <h3>Pick A Topic</h3>
+                    <div class="topic-grid" id="topic-buttons"></div>
+                    <div class="practice-actions">
+                        <button class="button button-ghost" type="button" id="topics-back-btn">Back</button>
+                    </div>
+                </section>
+
+                <section class="practice-card practice-hidden" id="practice-quiz">
+                    <div class="practice-label" id="practice-current-mode">Practice Mode</div>
+                    <h3 id="practice-question" class="quiz-question">Your question will appear here.</h3>
+                    <div class="option-grid" id="practice-options"></div>
+                    <input id="practice-input" class="practice-input practice-hidden" type="text" placeholder="Type your answer here">
+                    <div class="practice-submit-row" style="margin-top: 18px;">
+                        <button class="button button-solid" type="button" id="practice-submit-btn">Submit Answer</button>
+                        <button class="button button-ghost" type="button" id="practice-back-btn">Back</button>
+                    </div>
+                    <p id="practice-feedback" class="form-feedback practice-feedback">Your feedback will show here.</p>
+                </section>
+            </section>
+
+            <aside class="practice-side">
+                <section class="practice-panel">
+                    <div class="practice-label">My Stats</div>
+                    <h3>This Month</h3>
+                    <ul class="practice-stat-list">
+                        <li>Math practice: <span id="practice-math-time">0</span> minutes</li>
+                        <li>Reading practice: <span id="practice-reading-time">0</span> minutes</li>
+                        <li>Total correct: <span id="practice-correct-total">0</span></li>
+                    </ul>
+                </section>
+
+                <section class="practice-panel">
+                    <div class="practice-label">How It Works</div>
+                    <ul class="practice-stat-list">
+                        <li>Math questions get a little harder as you keep going.</li>
+                        <li>Reading questions rotate through inference, main idea, and detail skills.</li>
+                        <li>Your time and progress stay saved in this browser.</li>
+                    </ul>
+                </section>
+
+                <section class="practice-panel">
+                    <div class="practice-label">Quick Tip</div>
+                    <p id="practice-tip">Start with a math topic if you want something structured, or choose reading if you want a faster warm-up.</p>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="footer-modules">
+            <a href="focus.html">Focus</a>
+            <a href="math.html">Math</a>
+            <a href="english.html">English</a>
+            <a href="practice.html">Practice</a>
+        </footer>
+    </div>
+    <script src="practice-module.js"></script>
+</body>
+</html>

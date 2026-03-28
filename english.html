@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English | StarScholars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="module-page">
+    <div class="page-shell">
+        <header class="topbar">
+            <details class="menu">
+                <summary>Menu</summary>
+                <div class="menu-panel">
+                    <a href="login.html">Sign In</a>
+                    <a href="dashboard.html">Check Dashboard</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+            <a class="brand" href="index.html">StarScholars</a>
+        </header>
+
+        <main class="page-layout">
+            <section class="content-card">
+                <p class="eyebrow">English Space</p>
+                <h1>English</h1>
+                <p class="page-intro">This page is built to help English learners understand reading faster, break down harder vocabulary, and practice comprehension in a cleaner way right in the browser.</p>
+
+                <div class="page-actions">
+                    <a class="button button-solid" href="dashboard.html">Back To Dashboard</a>
+                    <a class="button button-ghost" href="index.html">Back Home</a>
+                </div>
+
+                <article class="tool-card feature-card">
+                    <h3>Text Simplifier</h3>
+                    <p>Paste in a reading passage and get a clearer version, reading support notes, and vocabulary help.</p>
+
+                    <div class="simplifier-grid">
+                        <label class="field-block" for="english-source">
+                            <span>Original Text</span>
+                            <textarea id="english-source" class="tool-textarea" placeholder="Paste a paragraph, article section, or assignment directions here."></textarea>
+                        </label>
+
+                        <label class="field-block" for="simplify-level">
+                            <span>Simplify Level</span>
+                            <select id="simplify-level" class="tool-select">
+                                <option value="gentle">Gentle</option>
+                                <option value="clearer" selected>Clearer</option>
+                                <option value="very-simple">Very Simple</option>
+                            </select>
+                        </label>
+
+                        <div class="tool-actions">
+                            <button id="simplify-btn" class="button button-solid" type="button">Simplify Text</button>
+                            <button id="example-btn" class="button button-ghost" type="button">Load Example</button>
+                            <button id="listen-btn" class="button button-ghost" type="button">Read Aloud</button>
+                            <button id="pause-btn" class="button button-ghost" type="button">Pause Audio</button>
+                            <button id="copy-btn" class="button button-ghost" type="button">Copy Simplified</button>
+                            <button id="clear-btn" class="button button-ghost" type="button">Clear</button>
+                        </div>
+
+                        <label class="field-block" for="english-output">
+                            <span>Simplified Version</span>
+                            <textarea id="english-output" class="tool-textarea output-box" readonly placeholder="Your simplified text will appear here."></textarea>
+                        </label>
+
+                        <p id="english-feedback" class="form-feedback">Add text above, then click Simplify Text.</p>
+                    </div>
+                </article>
+
+                <article class="tool-card feature-card">
+                    <h3>Reading Support</h3>
+                    <div class="simplifier-grid">
+                        <label class="field-block" for="student-reading-level">
+                            <span>Your Reading Level</span>
+                            <select id="student-reading-level" class="tool-select">
+                                <option value="middle-school">Middle School</option>
+                                <option value="early-high-school" selected>Early High School</option>
+                                <option value="high-school">High School</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="support-grid">
+                        <div class="support-card">
+                            <h4>Your Reading Level</h4>
+                            <p id="difficulty-box">Your reading level note will show here.</p>
+                        </div>
+                        <div class="support-card">
+                            <h4>Best Next Step</h4>
+                            <p id="support-tip-box">Helpful reading advice will show here after you simplify a passage.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="tool-card feature-card">
+                    <h3>AI Writing Coach</h3>
+                    <p>Paste a paragraph you wrote and get clearer sentence feedback, revision tips, and a stronger rewritten version.</p>
+
+                    <div class="simplifier-grid">
+                        <label class="field-block" for="writing-source">
+                            <span>Your Writing</span>
+                            <textarea id="writing-source" class="tool-textarea" placeholder="Paste your paragraph, response, or short essay here."></textarea>
+                        </label>
+
+                        <div class="tool-actions">
+                            <button id="coach-btn" class="button button-solid" type="button">Coach My Writing</button>
+                            <button id="writing-example-btn" class="button button-ghost" type="button">Load Writing Example</button>
+                            <button id="writing-clear-btn" class="button button-ghost" type="button">Clear Writing</button>
+                        </div>
+
+                        <label class="field-block" for="writing-output">
+                            <span>Revised Version</span>
+                            <textarea id="writing-output" class="tool-textarea output-box" readonly placeholder="A cleaner version of your writing will appear here."></textarea>
+                        </label>
+
+                        <p id="writing-feedback" class="form-feedback">Add a paragraph and click Coach My Writing.</p>
+                    </div>
+                </article>
+            </section>
+            <aside class="tool-grid">
+                <article class="tool-card">
+                    <h3>Comprehension Guide</h3>
+                    <p>Once your text is simplified, this section pulls out the main idea, important details, vocabulary help, and check-your-understanding questions.</p>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Main Ideas</h3>
+                    <ul id="main-ideas-list">
+                        <li>Paste text and simplify it to see the key ideas here.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Comprehension Check</h3>
+                    <ul id="question-list">
+                        <li>Your reading questions will appear here after you simplify the text.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Comprehension Help</h3>
+                    <ul id="comprehension-list">
+                        <li>Helpful answer guides will show here after you simplify the text.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Simplified Dictionary</h3>
+                    <ul id="dictionary-list">
+                        <li>Harder words will be listed here with simpler meanings.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Quick Summary</h3>
+                    <p id="summary-box">This space will show a short, student-friendly summary after you simplify your text.</p>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Important Details</h3>
+                    <ul id="detail-list">
+                        <li>Helpful details from the passage will show here.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Sentence Coach</h3>
+                    <ul id="coach-list">
+                        <li>You will see sentence-by-sentence reading support here.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Writing Feedback</h3>
+                    <ul id="writing-feedback-list">
+                        <li>Your writing tips will appear here after you use the coach.</li>
+                    </ul>
+                </article>
+
+                <article class="tool-card result-card">
+                    <h3>Writing Advice</h3>
+                    <p id="writing-advice-box">Writing advice will show here after you use the coach.</p>
+                </article>
+            </aside>
+        </main>
+
+        <footer class="footer-modules">
+            <a href="focus.html">Focus</a>
+            <a href="math.html">Math</a>
+            <a href="english.html">English</a>
+            <a href="practice.html">Practice</a>
+        </footer>
+    </div>
+    <script src="english-module.js"></script>
+</body>
+</html>
